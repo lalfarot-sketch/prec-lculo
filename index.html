@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tarea 1 — Precálculo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+<style>
+  :root{
+    --chalk-green:#20352b;
+    --chalk-green-2:#2a4237;
+    --paper:#f6f1e6;
+    --paper-2:#eee6d3;
+    --ink:#26241d;
+    --ink-soft:#5a5647;
+    --gold:#dcab3e;
+    --gold-deep:#b8862a;
+    --brick:#a8452f;
+    --good:#3f6b45;
+    --line: rgba(38,36,29,0.14);
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .band{
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(220,171,62,0.16), transparent 55%),
+      var(--chalk-green);
+    color:var(--paper);
+    padding:26px 20px 30px;
+    position:relative;
+    border-bottom:6px solid var(--gold);
+  }
+  .band-inner{max-width:760px;margin:0 auto;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 8px;
+  }
+  .title{
+    font-family:'Newsreader',serif;
+    font-weight:700;
+    font-size:clamp(28px,5vw,40px);
+    margin:0;
+    line-height:1.08;
+  }
+  .subtitle{
+    margin:8px 0 0;
+    color:rgba(246,241,230,0.78);
+    font-size:15px;
+    max-width:56ch;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:26px 20px 70px;}
+  .card{
+    background:#fffdf8;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px;
+    box-shadow:0 1px 2px rgba(38,36,29,0.04);
+  }
+  .card + .card{margin-top:18px;}
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  input[type=text], input[type=email], select{
+    width:100%;
+    padding:11px 12px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    font-size:15px;
+    font-family:'IBM Plex Sans',sans-serif;
+    background:#fff;
+    color:var(--ink);
+    margin-bottom:16px;
+  }
+  input:focus, select:focus{
+    outline:2px solid var(--gold-deep);
+    outline-offset:1px;
+    border-color:var(--gold-deep);
+  }
+  .field-hint{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:-12px 0 16px;
+  }
+  button{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    border:none;
+    border-radius:8px;
+    padding:13px 22px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  button:active{transform:translateY(1px);}
+  .btn-primary{
+    background:var(--chalk-green);
+    color:var(--paper);
+  }
+  .btn-primary:hover{background:var(--chalk-green-2);}
+  .btn-primary:disabled{background:#9a9a8f;cursor:not-allowed;}
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1.5px solid var(--line);
+  }
+  .btn-ghost:hover{border-color:var(--ink-soft);}
+  .notice{
+    border-radius:8px;
+    padding:14px 16px;
+    font-size:14px;
+    margin-bottom:18px;
+    line-height:1.5;
+  }
+  .notice.warn{background:#fbe9c9;color:#5c4413;border:1px solid #e8c576;}
+  .notice.bad{background:#f6e0da;color:#6d2415;border:1px solid #e3b3a4;}
+  .notice.good{background:#e2ede1;color:#284b2b;border:1px solid #b6d3b8;}
+  .deadline-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    background:rgba(220,171,62,0.14);
+    color:var(--gold);
+    border:1px solid rgba(220,171,62,0.4);
+    padding:5px 10px;
+    border-radius:100px;
+    margin-top:14px;
+  }
+  .progress-trail{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:0 0 22px;
+  }
+  .trail-dot{
+    width:26px;height:26px;
+    border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    background:var(--paper-2);
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+  }
+  .trail-dot.done{background:var(--chalk-green);color:var(--paper);border-color:var(--chalk-green);}
+  .section-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    margin:0 0 4px;
+  }
+  .ex-num{
+    font-family:'Newsreader',serif;
+    font-weight:700;
+    font-size:20px;
+    color:var(--ink);
+  }
+  .ex-statement{
+    font-size:15.5px;
+    line-height:1.6;
+    margin:6px 0 14px;
+  }
+  .ex-statement code, .mathish{
+    font-family:'IBM Plex Mono',monospace;
+    background:var(--paper-2);
+    padding:1px 5px;
+    border-radius:4px;
+    font-size:.95em;
+  }
+  .answer-row input{margin-bottom:4px;}
+  .answer-help{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:0 0 18px;
+  }
+  hr.rule{border:none;border-top:1px solid var(--line);margin:22px 0;}
+  .score-hero{
+    text-align:center;
+    padding:8px 0 6px;
+  }
+  .score-num{
+    font-family:'Newsreader',serif;
+    font-weight:700;
+    font-size:64px;
+    line-height:1;
+    color:var(--chalk-green);
+  }
+  .score-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-top:6px;
+  }
+  .result-item{
+    border-left:4px solid var(--good);
+    background:#fbfaf5;
+    padding:14px 16px;
+    border-radius:0 8px 8px 0;
+    margin-bottom:12px;
+  }
+  .result-item.wrong{border-left-color:var(--brick);}
+  .result-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    margin-bottom:6px;
+  }
+  .tag-ok{color:var(--good);font-weight:600;}
+  .tag-bad{color:var(--brick);font-weight:600;}
+  .your-answer{font-size:13.5px;color:var(--ink-soft);margin:4px 0;}
+  .solution-box{
+    margin-top:8px;
+    font-size:14px;
+    background:var(--paper-2);
+    padding:10px 12px;
+    border-radius:6px;
+    line-height:1.55;
+  }
+  .footer-note{
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:26px;
+  }
+  a.link-quiet{color:var(--ink-soft);text-decoration:underline;}
+  .admin-toggle{
+    text-align:center;
+    margin-top:22px;
+  }
+  .admin-toggle button{background:none;border:none;color:var(--ink-soft);font-size:12px;text-decoration:underline;cursor:pointer;padding:4px;}
+  table.roster{width:100%;border-collapse:collapse;font-size:13px;}
+  table.roster th, table.roster td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;}
+  table.roster th{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;color:var(--ink-soft);}
+  .hidden{display:none !important;}
+  .spinner{
+    display:inline-block;width:14px;height:14px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.4);border-top-color:#fff;
+    animation:spin .7s linear infinite;vertical-align:-2px;margin-right:8px;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<div class="band">
+  <div class="band-inner">
+    <p class="eyebrow" id="courseEyebrow">Precálculo</p>
+    <h1 class="title">Tarea 1 — Números reales, exponentes y radicales</h1>
+    <p class="subtitle">Resuelve cada ejercicio y escribe tu respuesta. Al enviar, verás de inmediato tu nota y la solución de lo que hayas fallado.</p>
+    <div class="deadline-tag" id="deadlineTag">Fecha límite —</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- PANTALLA: FORMULARIO -->
+  <div id="screen-form">
+    <div class="card">
+      <div id="formNotices"></div>
+      <label for="fNombre">Nombre completo</label>
+      <input type="text" id="fNombre" placeholder="Ej. María José Pérez López">
+      <label for="fCarnet">Carnet / ID de estudiante</label>
+      <input type="text" id="fCarnet" placeholder="Ej. 1234-24-11223">
+      <label for="fSeccion">Sección</label>
+      <input type="text" id="fSeccion" placeholder="Ej. A">
+      <div class="field-hint">Con tu carnet identificamos tu entrega — solo puedes enviar la tarea una vez.</div>
+      <button class="btn-primary" id="btnStart">Comenzar la tarea</button>
+    </div>
+    <div class="admin-toggle">
+      <button id="btnAdmin">Panel del profesor</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA: PANEL PROFESOR -->
+  <div id="screen-admin" class="hidden">
+    <div class="card">
+      <p class="section-tag">Panel del profesor</p>
+      <label for="adminPass">Contraseña</label>
+      <input type="text" id="adminPass" placeholder="Contraseña del profesor">
+      <button class="btn-primary" id="btnAdminGo">Ver entregas</button>
+      <button class="btn-ghost" id="btnAdminBack" style="margin-left:8px;">Volver</button>
+      <div id="adminNotices"></div>
+      <div id="adminResults" style="margin-top:18px;"></div>
+    </div>
+  </div>
+
+  <!-- PANTALLA: QUIZ -->
+  <div id="screen-quiz" class="hidden">
+    <div class="progress-trail" id="progressTrail"></div>
+    <div id="quizExercises"></div>
+    <div class="card">
+      <button class="btn-primary" id="btnSubmit">Entregar tarea</button>
+      <p class="answer-help" style="margin-top:10px;">Una vez que entregues, no podrás modificar tus respuestas.</p>
+    </div>
+  </div>
+
+  <!-- PANTALLA: RESULTADO -->
+  <div id="screen-result" class="hidden">
+    <div class="card score-hero">
+      <div class="score-num" id="scoreNum">—</div>
+      <div class="score-label" id="scoreLabel">de 100 puntos</div>
+    </div>
+    <div class="card" id="resultList"></div>
+    <p class="footer-note">Tu entrega quedó registrada. Si crees que hay un error en la calificación, contacta a tu profesor.</p>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================================
+   CONFIGURACIÓN — el profesor edita esta sección
+   ========================================================================= */
+const CONFIG = {
+  COURSE_LABEL: "Precálculo · Sección — Tarea 1",
+  TEACHER_EMAIL: "lalfarot@miumg.edu.gt",
+  // Fecha y hora límite (zona horaria de Guatemala, UTC-6)
+  DEADLINE_ISO: "2026-07-26T23:59:00-06:00",
+  // Pega aquí la URL de tu Google Apps Script Web App (termina en /exec).
+  // Mientras esté vacío, la app funciona igual pero no guarda en Sheets ni envía correo.
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwmDeV1TTCtpBhUDMCT3sUpuEpMiixvN91O7BXZMMV3qYYbHEhSOnrHnuYXcaqeRh4/exec",
+  // Contraseña sencilla para el panel del profesor (cámbiala).
+  ADMIN_PASSWORD: "precalculo2026"
+};
+
+/* =========================================================================
+   EJERCICIOS
+   type: 'numeric' | 'algebraic' | 'interval' | 'multiple_choice'
+   ========================================================================= */
+const EXERCISES = [
+  // ---- Números reales (Semana I) ----
+  { id:"nr1", section:"Números reales · Ej. 43(a)", type:"interval",
+    statement:"Si A = {x | x ≥ −2}, B = {x | x < 4} y C = {x | −1 < x ≤ 5}, encuentra B ∪ C. Escríbelo en notación de intervalos.",
+    accepted:["(-inf,5]"],
+    placeholder:"Ej. (-3,5]",
+    solution:"B = (−∞,4) y C = (−1,5]. B ya cubre todo lo menor que 4 (incluyendo lo menor que −1), y C llega hasta 5, así que la unión es (−∞,5]." },
+
+  { id:"nr2", section:"Números reales · Ej. 45", type:"interval",
+    statement:"Escribe el intervalo (−3, 0) como una desigualdad.",
+    accepted:["-3<x<0"],
+    placeholder:"Ej. -3<x<0",
+    solution:"Los paréntesis indican extremos no incluidos: (−3,0) equivale a −3 < x < 0." },
+
+  { id:"nr3", section:"Números reales · Ej. 47", type:"interval",
+    statement:"Escribe el intervalo [2, 8] como una desigualdad.",
+    accepted:["2<=x<=8"],
+    placeholder:"Ej. 2<=x<=8",
+    solution:"Los corchetes indican extremos incluidos: [2,8] equivale a 2 ≤ x ≤ 8." },
+
+  { id:"nr4", section:"Números reales · Ej. 49", type:"interval",
+    statement:"Escribe el intervalo [2, ∞) como una desigualdad.",
+    accepted:["x>=2"],
+    placeholder:"Ej. x>=2",
+    solution:"El corchete en 2 indica que se incluye, y el intervalo continúa sin límite superior: [2,∞) equivale a x ≥ 2." },
+
+  { id:"nr5", section:"Números reales · Ej. 57(a)", type:"interval",
+    statement:"En la gráfica del libro hay un punto sólido en −3, un punto sólido en 5, y una línea continua entre ambos. Escribe ese conjunto en notación de intervalos.",
+    accepted:["[-3,5]"],
+    placeholder:"Ej. [-3,5]",
+    solution:"Los puntos sólidos (rellenos) indican que los extremos están incluidos, por lo que el conjunto es [−3, 5]." },
+
+  { id:"nr6", section:"Números reales · Ej. 59", type:"interval",
+    statement:"Simplifica en un solo intervalo: (−2, 0) ∪ (−1, 1).",
+    accepted:["(-2,1)"],
+    placeholder:"Ej. (-2,1)",
+    solution:"Los dos intervalos se traslapan (comparten los valores entre −1 y 0), así que su unión es el intervalo continuo (−2, 1)." },
+
+  { id:"nr7", section:"Números reales · Ej. 63", type:"interval",
+    statement:"Escribe (−∞, −4) ∪ (4, ∞) como una desigualdad.",
+    accepted:["x<-4|x>4"],
+    placeholder:"Ej. x<-4 o x>4",
+    solution:"Estos intervalos no se traslapan, así que la unión se expresa como dos condiciones separadas: x < −4 o x > 4." },
+
+  { id:"nr8", section:"Números reales · Ej. 71", type:"numeric",
+    statement:"Encuentra la distancia entre −3 y 2 en la recta real.",
+    target:5,
+    placeholder:"Escribe un número",
+    solution:"d(a,b) = |b − a| = |2 − (−3)| = |5| = 5." },
+
+  { id:"nr9", section:"Números reales · Ej. 73(a)", type:"numeric",
+    statement:"Encuentra la distancia entre 2 y 17.",
+    target:15,
+    placeholder:"Escribe un número",
+    solution:"d(a,b) = |17 − 2| = 15." },
+
+  // ---- Exponentes y radicales (Semana II) ----
+  { id:"ex1", section:"Exponentes y radicales · Ej. 7", type:"numeric",
+    statement:"Escribe 1/√5 usando notación exponencial (exponente racional), y escribe el valor que obtienes.",
+    target: Math.pow(5,-0.5),
+    placeholder:"Ej. 5^(-1/2)",
+    solution:"1/√5 = 5^(−1/2), porque a^(1/n) = ⁿ√a y el recíproco corresponde a exponente negativo." },
+
+  { id:"ex2", section:"Exponentes y radicales · Ej. 9", type:"numeric",
+    statement:"Escribe 4^(2/3) usando notación radical (puedes escribir la expresión, por ejemplo con cbrt(...) o ^(1/3)).",
+    target: Math.pow(4,2/3),
+    placeholder:"Ej. cbrt(16)",
+    solution:"4^(2/3) = ∛(4²) = ∛16, lo mismo que (∛4)²." },
+
+  { id:"ex3", section:"Exponentes y radicales · Ej. 11", type:"numeric",
+    statement:"Escribe ⁵√(5³) usando notación exponencial.",
+    target: Math.pow(5,3/5),
+    placeholder:"Ej. 5^(3/5)",
+    solution:"ⁿ√(aᵐ) = a^(m/n), entonces ⁵√(5³) = 5^(3/5)." },
+
+  { id:"ex4", section:"Exponentes y radicales · Ej. 13", type:"algebraic", vars:["a"],
+    statement:"Escribe a^(2/5) usando notación radical (supón a > 0). Escribe tu respuesta en términos de la variable a, por ejemplo: nthRoot(a^2,5)",
+    correct:"nthRoot(a^2,5)",
+    placeholder:"Ej. nthRoot(a^2,5)",
+    solution:"aᵐ/ⁿ = ⁿ√(aᵐ), entonces a^(2/5) = ⁵√(a²)." },
+
+  { id:"ex5", section:"Exponentes y radicales · Ej. 15(a)", type:"numeric",
+    statement:"Evalúa: −3²",
+    target:-9,
+    placeholder:"Escribe un número",
+    solution:"El exponente 2 se aplica solo al 3, no al signo: −3² = −(3²) = −9." },
+
+  { id:"ex6", section:"Exponentes y radicales · Ej. 17(a)", type:"numeric",
+    statement:"Evalúa: (5/3)⁰ · 2⁻¹",
+    target:0.5,
+    placeholder:"Escribe un número",
+    solution:"Todo número distinto de 0 elevado a 0 es 1, y 2⁻¹ = 1/2. Entonces (5/3)⁰·2⁻¹ = 1·(1/2) = 1/2." },
+
+  { id:"ex7", section:"Exponentes y radicales · Ej. 21(a)", type:"numeric",
+    statement:"Evalúa: √(4/9)",
+    target: 2/3,
+    placeholder:"Escribe un número o fracción",
+    solution:"√(4/9) = √4 / √9 = 2/3." },
+
+  { id:"ex8", section:"Exponentes y radicales · Ej. 23(a)", type:"numeric",
+    statement:"Evalúa: (4/9)^(−1/2)",
+    target:1.5,
+    placeholder:"Escribe un número",
+    solution:"Elevar a un exponente negativo invierte la fracción: (4/9)^(−1/2) = (9/4)^(1/2) = 3/2." },
+
+  { id:"ex9", section:"Exponentes y radicales · Ej. 25", type:"numeric",
+    statement:"Evalúa √(x² + y²) usando x = 3, y = 4.",
+    target:5,
+    placeholder:"Escribe un número",
+    solution:"√(3² + 4²) = √(9 + 16) = √25 = 5." },
+
+  { id:"ex10", section:"Exponentes y radicales · Ej. 27", type:"numeric",
+    statement:"Evalúa (9x)^(2/3) + (2y)^(2/3) + z^(2/3) usando x = 3, y = 4, z = −1.",
+    target:14,
+    placeholder:"Escribe un número",
+    solution:"(9·3)^(2/3) + (2·4)^(2/3) + (−1)^(2/3) = 27^(2/3) + 8^(2/3) + (−1)^(2/3) = 9 + 4 + 1 = 14." },
+
+  { id:"ex11", section:"Exponentes y radicales · Ej. 33", type:"algebraic", vars:["x"],
+    statement:"Simplifica (supón x > 0): √(16x) + √(x⁵)",
+    correct:"(x^2+4)*sqrt(x)",
+    placeholder:"Ej. (x^2+4)*sqrt(x)",
+    solution:"√(16x) = 4√x. √(x⁵) = √(x⁴·x) = x²√x. Sumando: 4√x + x²√x = (x² + 4)√x." },
+
+  { id:"ex12", section:"Exponentes y radicales · Ej. 35(a)", type:"algebraic", vars:["x"],
+    statement:"Simplifica: x⁸x²",
+    correct:"x^10",
+    placeholder:"Ej. x^10",
+    solution:"Ley 1: aᵐaⁿ = aᵐ⁺ⁿ → x⁸x² = x^(8+2) = x^10." },
+
+  { id:"ex13", section:"Exponentes y radicales · Ej. 37(a)", type:"algebraic", vars:["y"],
+    statement:"Simplifica: y¹⁰y⁰ / y⁷",
+    correct:"y^3",
+    placeholder:"Ej. y^3",
+    solution:"y⁰ = 1, entonces y¹⁰·1 / y⁷ = y^(10−7) = y³." },
+
+  { id:"ex14", section:"Exponentes y radicales · Ej. 39(a)", type:"algebraic", vars:["a"],
+    statement:"Simplifica: (a²a⁴)³",
+    correct:"a^18",
+    placeholder:"Ej. a^18",
+    solution:"Primero a²a⁴ = a⁶ (Ley 1). Luego (a⁶)³ = a^(6·3) = a^18 (Ley 3)." },
+
+  { id:"ex15", section:"Exponentes y radicales · Ej. 47(a)", type:"algebraic", vars:["a","b","c"],
+    statement:"Simplifica y elimina exponentes negativos: (a²/b)⁵ (a³b²/c³)³",
+    correct:"(a^19*b)/c^9",
+    placeholder:"Ej. (a^19*b)/c^9",
+    solution:"(a²/b)⁵ = a¹⁰/b⁵. (a³b²/c³)³ = a⁹b⁶/c⁹. Multiplicando: a^19·b^(6−5)/c⁹ = a^19 b / c⁹." },
+
+  { id:"ex16", section:"Exponentes y radicales · Ej. 49(a)", type:"algebraic", vars:["a","b"],
+    statement:"Simplifica y elimina exponentes negativos: 8a³b⁻⁴ / (2a⁻⁵b⁵)",
+    correct:"4*a^8/b^9",
+    placeholder:"Ej. 4*a^8/b^9",
+    solution:"8/2 = 4. Para 'a': a^(3−(−5)) = a⁸. Para 'b': b^(−4−5) = b⁻⁹ → 1/b⁹. Resultado: 4a⁸/b⁹." },
+
+  { id:"ex17", section:"Exponentes y radicales · Ej. 51(a)", type:"algebraic", vars:["a","b"],
+    statement:"Simplifica y elimina exponentes negativos: (3a/b³)⁻¹",
+    correct:"b^3/(3*a)",
+    placeholder:"Ej. b^3/(3*a)",
+    solution:"Elevar a −1 invierte la fracción: (3a/b³)⁻¹ = b³/(3a)." },
+
+  { id:"ex18", section:"Exponentes y radicales · Ej. 57", type:"algebraic", vars:["a","b"],
+    statement:"Simplifica (a, b > 0): ⁶√(64a⁶b⁷)",
+    correct:"2*a*b*nthRoot(b,6)",
+    placeholder:"Ej. 2*a*b*nthRoot(b,6)",
+    solution:"64 = 2⁶, entonces ⁶√64 = 2. ⁶√(a⁶) = a. b⁷ = b⁶·b, entonces ⁶√(b⁷) = b·⁶√b. Resultado: 2ab·⁶√b." },
+
+  { id:"ex19", section:"Exponentes y radicales · Ej. 67", type:"algebraic", vars:["s","t"],
+    statement:"Simplifica y elimina exponentes negativos (s, t > 0): (8s³t³)^(2/3) / (s⁴t⁻⁸)^(1/4)",
+    correct:"4*s*t^4",
+    placeholder:"Ej. 4*s*t^4",
+    solution:"(8s³t³)^(2/3) = 8^(2/3)s²t² = 4s²t². (s⁴t⁻⁸)^(1/4) = s·t⁻². Dividiendo: 4s²t² / (s·t⁻²) = 4s^(2−1)t^(2−(−2)) = 4st⁴." },
+
+  { id:"ex20", section:"Exponentes y radicales · Ej. 73(a)", type:"algebraic", vars:["s","t"],
+    statement:"Simplifica (s, t > 0): √(4st³) · ⁶√(s³t²)",
+    correct:"2*s*t*nthRoot(t^5,6)",
+    placeholder:"Ej. 2*s*t*nthRoot(t^5,6)",
+    solution:"En exponentes: √(4st³) = 2s^(1/2)t^(3/2). ⁶√(s³t²) = s^(1/2)t^(1/3). Multiplicando: 2s¹t^(3/2+1/3) = 2s·t^(11/6) = 2st·⁶√(t⁵)." },
+
+  { id:"ex21", section:"Exponentes y radicales · Ej. 75(a)", type:"algebraic", vars:["y"],
+    statement:"Simplifica (y > 0): ∛(y√y)",
+    correct:"sqrt(y)",
+    placeholder:"Ej. sqrt(y)",
+    solution:"y√y = y·y^(1/2) = y^(3/2). ∛(y^(3/2)) = y^(3/2÷3) = y^(1/2) = √y." },
+
+  { id:"ex22", section:"Exponentes y radicales · Ej. 81(a)", type:"numeric",
+    statement:"Un año luz es la distancia que recorre la luz en un año: alrededor de 5,900,000,000,000 millas. Escríbelo en notación científica (puedes escribir algo como 5.9*10^12).",
+    target:5.9e12,
+    placeholder:"Ej. 5.9*10^12",
+    solution:"5,900,000,000,000 = 5.9 × 10¹² millas (el punto decimal se recorre 12 lugares)." },
+
+  { id:"ex23", section:"Exponentes y radicales · Ej. 91(a)", type:"algebraic", vars:["x"],
+    statement:"Racionaliza el denominador (x > 0): 2 / ∛x",
+    correct:"2*nthRoot(x^2,3)/x",
+    placeholder:"Ej. 2*nthRoot(x^2,3)/x",
+    solution:"Multiplica numerador y denominador por ∛(x²): (2·∛x²) / (∛x·∛x²) = 2∛x² / ∛x³ = 2∛x² / x." },
+
+  { id:"ex24", section:"Exponentes y radicales · Ej. 93(a)", type:"multiple_choice",
+    statement:"Sean a, b y c números reales con a > 0, b < 0 y c < 0. Determina el signo de b⁵.",
+    options:["Positivo","Negativo","Cero"],
+    correct:"Negativo",
+    solution:"b es negativo y el exponente 5 es impar, por lo que b⁵ conserva el signo negativo." }
+];
+
+/* =========================================================================
+   ESTADO Y UTILIDADES
+   ========================================================================= */
+let student = null; // {nombre, carnet, seccion}
+
+document.getElementById("courseEyebrow").textContent = CONFIG.COURSE_LABEL;
+
+function formatDeadline(){
+  try{
+    const d = new Date(CONFIG.DEADLINE_ISO);
+    const opts = {dateStyle:"long", timeStyle:"short"};
+    return new Intl.DateTimeFormat("es-GT", opts).format(d);
+  }catch(e){ return CONFIG.DEADLINE_ISO; }
+}
+document.getElementById("deadlineTag").textContent = "⏳ Fecha límite: " + formatDeadline();
+
+function isPastDeadline(){
+  return new Date() > new Date(CONFIG.DEADLINE_ISO);
+}
+
+function show(screenId){
+  ["screen-form","screen-admin","screen-quiz","screen-result"].forEach(id=>{
+    document.getElementById(id).classList.toggle("hidden", id!==screenId);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function notice(container, type, html){
+  container.innerHTML = `<div class="notice ${type}">${html}</div>`;
+}
+
+/* ---- normalización de intervalos / desigualdades ---- */
+function normInterval(s){
+  if(!s) return "";
+  let t = s.toLowerCase();
+  t = t.replace(/infinito/g,"inf").replace(/∞/g,"inf");
+  t = t.replace(/≤/g,"<=").replace(/≥/g,">=");
+  t = t.replace(/−/g,"-"); // guion unicode
+  t = t.replace(/\bor\b/g," | ").replace(/\bo\b/g," | ");
+  t = t.replace(/\s+/g,"");
+  return t;
+}
+
+/* ---- comparación numérica (mathjs) ---- */
+function gradeNumeric(userInput, target){
+  try{
+    const val = math.evaluate(userInput);
+    const num = (typeof val === "object" && val.re !== undefined) ? NaN : Number(val);
+    if(isNaN(num)) return false;
+    const tol = Math.max(1e-3, Math.abs(target)*1e-3);
+    return Math.abs(num - target) < tol;
+  }catch(e){ return false; }
+}
+
+/* ---- comparación algebraica (evalúa en puntos aleatorios) ---- */
+function gradeAlgebraic(userInput, correctExpr, vars){
+  const trials = [
+    {a:2,b:3,c:5,x:4,y:9,s:2,t:3},
+    {a:5,b:2,c:3,x:9,y:4,t:2,s:5}
+  ];
+  try{
+    for(const trial of trials){
+      const scope = {};
+      vars.forEach(v=>scope[v]=trial[v]);
+      const correctVal = math.evaluate(correctExpr, {...scope});
+      const userVal = math.evaluate(userInput, {...scope});
+      const cNum = Number(correctVal), uNum = Number(userVal);
+      if(isNaN(cNum) || isNaN(uNum)) return false;
+      const tol = Math.max(1e-3, Math.abs(cNum)*1e-3);
+      if(Math.abs(cNum - uNum) >= tol) return false;
+    }
+    return true;
+  }catch(e){ return false; }
+}
+
+function gradeExercise(ex, userInput){
+  if(userInput===undefined || userInput===null || String(userInput).trim()==="") return false;
+  if(ex.type==="numeric") return gradeNumeric(userInput, ex.target);
+  if(ex.type==="algebraic") return gradeAlgebraic(userInput, ex.correct, ex.vars);
+  if(ex.type==="interval"){
+    const u = normInterval(userInput);
+    return ex.accepted.some(acc => normInterval(acc)===u);
+  }
+  if(ex.type==="multiple_choice") return userInput===ex.correct;
+  return false;
+}
+
+/* =========================================================================
+   PANTALLA: FORMULARIO
+   ========================================================================= */
+const formNotices = document.getElementById("formNotices");
+if(isPastDeadline()){
+  notice(formNotices,"bad","La fecha límite de entrega ya pasó. Si crees que esto es un error, contacta a tu profesor.");
+  document.getElementById("btnStart").disabled = true;
+}
+
+document.getElementById("btnStart").addEventListener("click", async ()=>{
+  const nombre = document.getElementById("fNombre").value.trim();
+  const carnet = document.getElementById("fCarnet").value.trim();
+  const seccion = document.getElementById("fSeccion").value.trim();
+  formNotices.innerHTML="";
+
+  if(!nombre || !carnet || !seccion){
+    notice(formNotices,"bad","Completa tu nombre, carnet y sección antes de continuar.");
+    return;
+  }
+  if(isPastDeadline()){
+    notice(formNotices,"bad","La fecha límite de entrega ya pasó.");
+    return;
+  }
+
+  const key = "tarea1_submission_" + carnet.toLowerCase().replace(/\s+/g,"");
+  let existing = null;
+  try{
+    existing = await window.storage.get(key, true);
+  }catch(e){ existing = null; }
+
+  if(existing && existing.value){
+    const data = JSON.parse(existing.value);
+    notice(formNotices,"warn",
+      `Ya registramos una entrega para este carnet (${data.nombre}), el ${new Date(data.timestamp).toLocaleString("es-GT")}.<br>Nota obtenida: <strong>${data.score}/100</strong>. Solo se permite una entrega por estudiante.`);
+    return;
+  }
+
+  student = {nombre, carnet, seccion, storageKey:key};
+  renderQuiz();
+  show("screen-quiz");
+});
+
+/* ---- panel del profesor ---- */
+document.getElementById("btnAdmin").addEventListener("click", ()=> show("screen-admin"));
+document.getElementById("btnAdminBack").addEventListener("click", ()=> show("screen-form"));
+document.getElementById("btnAdminGo").addEventListener("click", async ()=>{
+  const pass = document.getElementById("adminPass").value;
+  const adminNotices = document.getElementById("adminNotices");
+  const resultsDiv = document.getElementById("adminResults");
+  adminNotices.innerHTML=""; resultsDiv.innerHTML="";
+  if(pass !== CONFIG.ADMIN_PASSWORD){
+    notice(adminNotices,"bad","Contraseña incorrecta.");
+    return;
+  }
+  resultsDiv.innerHTML = "Cargando entregas…";
+  try{
+    const list = await window.storage.list("tarea1_submission_", true);
+    if(!list || !list.keys || list.keys.length===0){
+      resultsDiv.innerHTML = "<p>Todavía no hay entregas registradas.</p>";
+      return;
+    }
+    const rows = [];
+    for(const k of list.keys){
+      try{
+        const r = await window.storage.get(k, true);
+        if(r && r.value) rows.push(JSON.parse(r.value));
+      }catch(e){}
+    }
+    rows.sort((a,b)=> new Date(b.timestamp) - new Date(a.timestamp));
+    let html = `<table class="roster"><thead><tr>
+      <th>Nombre</th><th>Carnet</th><th>Sección</th><th>Nota</th><th>Fecha</th>
+      </tr></thead><tbody>`;
+    rows.forEach(r=>{
+      html += `<tr><td>${r.nombre}</td><td>${r.carnet}</td><td>${r.seccion}</td><td>${r.score}/100</td><td>${new Date(r.timestamp).toLocaleString("es-GT")}</td></tr>`;
+    });
+    html += "</tbody></table>";
+    resultsDiv.innerHTML = html;
+  }catch(e){
+    resultsDiv.innerHTML = "<p>No se pudieron cargar las entregas.</p>";
+  }
+});
+
+/* =========================================================================
+   PANTALLA: QUIZ
+   ========================================================================= */
+function renderQuiz(){
+  const container = document.getElementById("quizExercises");
+  const trail = document.getElementById("progressTrail");
+  container.innerHTML = "";
+  trail.innerHTML = "";
+  EXERCISES.forEach((ex,i)=>{
+    const dot = document.createElement("div");
+    dot.className = "trail-dot";
+    dot.textContent = i+1;
+    dot.id = "dot-"+ex.id;
+    trail.appendChild(dot);
+
+    const card = document.createElement("div");
+    card.className = "card";
+    let inputHtml = "";
+    if(ex.type==="multiple_choice"){
+      inputHtml = `<select id="input-${ex.id}"><option value="">Selecciona…</option>${ex.options.map(o=>`<option value="${o}">${o}</option>`).join("")}</select>`;
+    }else{
+      inputHtml = `<input type="text" id="input-${ex.id}" placeholder="${ex.placeholder||''}" autocomplete="off">`;
+    }
+    card.innerHTML = `
+      <p class="section-tag">${ex.section}</p>
+      <div class="ex-statement"><span class="ex-num">${i+1}.</span> ${ex.statement}</div>
+      <div class="answer-row">${inputHtml}</div>
+    `;
+    container.appendChild(card);
+
+    const inputEl = card.querySelector(`#input-${ex.id}`);
+    inputEl.addEventListener("input", ()=>{
+      dot.classList.toggle("done", String(inputEl.value).trim()!=="");
+    });
+    inputEl.addEventListener("change", ()=>{
+      dot.classList.toggle("done", String(inputEl.value).trim()!=="");
+    });
+  });
+}
+
+document.getElementById("btnSubmit").addEventListener("click", async ()=>{
+  if(isPastDeadline()){
+    alert("La fecha límite ya pasó, tu entrega no se puede procesar.");
+    return;
+  }
+  const btn = document.getElementById("btnSubmit");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Calificando…';
+
+  const respuestas = {};
+  const resultados = [];
+  let correctCount = 0;
+
+  EXERCISES.forEach(ex=>{
+    const inputEl = document.getElementById("input-"+ex.id);
+    const userInput = inputEl ? inputEl.value.trim() : "";
+    const ok = gradeExercise(ex, userInput);
+    if(ok) correctCount++;
+    respuestas[ex.id] = userInput;
+    resultados.push({id:ex.id, section:ex.section, statement:ex.statement, userInput, ok, solution:ex.solution});
+  });
+
+  const score = Math.round((correctCount / EXERCISES.length) * 100);
+  const record = {
+    nombre: student.nombre,
+    carnet: student.carnet,
+    seccion: student.seccion,
+    timestamp: new Date().toISOString(),
+    score,
+    correctCount,
+    total: EXERCISES.length,
+    respuestas,
+    resultados
+  };
+
+  // Guardar en storage compartido (bloquea segundas entregas)
+  try{
+    await window.storage.set(student.storageKey, JSON.stringify(record), true);
+  }catch(e){ console.error("No se pudo guardar la entrega:", e); }
+
+  // Enviar a Google Apps Script (hoja de cálculo + correo al profesor)
+  if(CONFIG.APPS_SCRIPT_URL){
+    try{
+      await fetch(CONFIG.APPS_SCRIPT_URL, {
+        method:"POST",
+        mode:"no-cors",
+        headers:{"Content-Type":"text/plain"},
+        body: JSON.stringify({
+          nombre: record.nombre,
+          carnet: record.carnet,
+          seccion: record.seccion,
+          nota: record.score,
+          correctas: record.correctCount,
+          total: record.total,
+          fecha: record.timestamp,
+          profesor: CONFIG.TEACHER_EMAIL,
+          detalle: resultados.map(r=> `${r.section}: ${r.ok? "OK":"MAL"} (respuesta: ${r.userInput||"(vacío)"})`).join(" | ")
+        })
+      });
+    }catch(e){ console.error("No se pudo notificar a Apps Script:", e); }
+  }
+
+  renderResult(record);
+  show("screen-result");
+});
+
+/* =========================================================================
+   PANTALLA: RESULTADO
+   ========================================================================= */
+function renderResult(record){
+  document.getElementById("scoreNum").textContent = record.score;
+  document.getElementById("scoreLabel").textContent =
+    `${record.correctCount} de ${record.total} ejercicios correctos — ${student.nombre}`;
+
+  const listDiv = document.getElementById("resultList");
+  let html = "";
+  record.resultados.forEach((r,i)=>{
+    html += `
+      <div class="result-item ${r.ok?"":"wrong"}">
+        <div class="result-head">
+          <span>${r.section}</span>
+          <span class="${r.ok?"tag-ok":"tag-bad"}">${r.ok?"✓ Correcto":"✕ Incorrecto"}</span>
+        </div>
+        <div class="ex-statement" style="margin-bottom:2px;">${i+1}. ${r.statement}</div>
+        <div class="your-answer">Tu respuesta: <span class="mathish">${r.userInput || "(en blanco)"}</span></div>
+        ${!r.ok ? `<div class="solution-box"><strong>Solución:</strong> ${r.solution}</div>` : ""}
+      </div>
+    `;
+  });
+  listDiv.innerHTML = html;
+}
+</script>
+</body>
+</html>
